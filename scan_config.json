@@ -1,0 +1,42 @@
+{
+  "assessment_info": {
+    "organization": "Bupa Saudi Arabia",
+    "project": "E-Commerce Platform Security Assessment",
+    "assessor": "Internal IT Security Team",
+    "authorization": "Internal Email Authorization"
+  },
+  "target_urls": [
+    "https://ecom.bupa.com.sa/en/sme-landing",
+    "https://ecom.bupa.com.sa/ar/sme-landing"
+  ],
+  "test_data": {
+    "phone_number": "7023389450",
+    "test_email": "test@example.com",
+    "test_username": "testuser"
+  },
+  "scan_settings": {
+    "timeout": 10,
+    "max_forms": 5,
+    "max_inputs_per_form": 5,
+    "enable_aggressive_testing": false
+  },
+  "report_settings": {
+    "output_format": "markdown",
+    "output_file": "vulnerability_assessment_report.md",
+    "include_timestamps": true,
+    "include_detailed_payloads": true
+  },
+  "modules_enabled": {
+    "security_headers": true,
+    "ssl_tls": true,
+    "owasp_top10": true,
+    "input_validation": true,
+    "auth_session": true
+  },
+  "notes": [
+    "This configuration is for internal authorized security testing only",
+    "All testing should be performed during approved timeframes",
+    "Coordinate with development and operations teams before scanning",
+    "Update test_data as needed for your specific testing scenarios"
+  ]
+}
