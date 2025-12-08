@@ -1,6 +1,6 @@
-# Vulnerability Assessment Suite for Bupa Saudi Arabia
+# Vulnerability Assessment Suite for  Saudi Arabia
 
-A comprehensive Python-based vulnerability assessment toolkit designed for internal security testing of the Bupa Saudi Arabia e-commerce platform.
+A comprehensive Python-based vulnerability assessment toolkit designed for internal security testing of the  Saudi Arabia e-commerce platform.
 
 ## 🎯 Overview
 
@@ -43,7 +43,7 @@ The following packages will be installed:
 Scan a single URL:
 
 ```bash
-python vulnerability_scanner.py https://ecom.bupa.com.sa/en/sme-landing
+python vulnerability_scanner.py https://ecom..com.sa/en/sme-landing
 ```
 
 ### Multiple URLs
@@ -52,8 +52,8 @@ Scan multiple URLs in one assessment:
 
 ```bash
 python vulnerability_scanner.py \
-  https://ecom.bupa.com.sa/en/sme-landing \
-  https://ecom.bupa.com.sa/ar/sme-landing
+  https://ecom..com.sa/en/sme-landing \
+  https://ecom..com.sa/ar/sme-landing
 ```
 
 ### With Phone Number for Testing
@@ -62,7 +62,7 @@ Include a phone number for form testing:
 
 ```bash
 python vulnerability_scanner.py \
-  https://ecom.bupa.com.sa/en/sme-landing \
+  https://ecom..com.sa/en/sme-landing \
   --phone 7023389450 \
   --output va_report.md
 ```
@@ -73,7 +73,7 @@ Set custom timeout for requests (default: 10 seconds):
 
 ```bash
 python vulnerability_scanner.py \
-  https://ecom.bupa.com.sa \
+  https://ecom..com.sa \
   --timeout 15
 ```
 
@@ -274,7 +274,7 @@ If you encounter SSL certificate verification errors:
 Increase timeout if target is slow to respond:
 
 ```bash
-python vulnerability_scanner.py https://ecom.bupa.com.sa --timeout 30
+python vulnerability_scanner.py https://ecom..com.sa --timeout 30
 ```
 
 ### Import Errors
@@ -323,14 +323,14 @@ For internal use only. If you find bugs or have suggestions:
 
 ## 📝 License
 
-Internal use only - Bupa Saudi Arabia IT Security Team
+Internal use only -  Saudi Arabia IT Security Team
 
 ## 👥 Contact
 
 For questions or support:
 - IT Security Team
 - Internal Security Portal
-- Security Email: [your-security-team@bupa.com.sa]
+- Security Email: [your-security-team@.com.sa]
 
 ## 🔄 Changelog
 
