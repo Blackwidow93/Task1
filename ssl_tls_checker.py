@@ -87,10 +87,10 @@ class SSLTLSChecker:
             'valid_from': '',
             'valid_until': '',
             'expired': False,
-            'days_until_expiry': 0,
+            'days_until_expiry': None,
             'self_signed': False,
             'signature_algorithm': '',
-            'key_size': 0,
+            'key_size': None,
             'san': []
         }
 
@@ -121,11 +121,17 @@ class SSLTLSChecker:
                     cert_info['expired'] = days_until_expiry < 0
 
                     # Signature algorithm
-                    cert_info['signature_algorithm'] = x509.get_signature_algorithm().decode('utf-8')
+                    try:
+                        cert_info['signature_algorithm'] = x509.get_signature_algorithm().decode('utf-8')
+                    except Exception:
+                        cert_info['signature_algorithm'] = 'Unknown'
 
                     # Key size
-                    public_key = x509.get_pubkey()
-                    cert_info['key_size'] = public_key.bits()
+                    try:
+                        public_key = x509.get_pubkey()
+                        cert_info['key_size'] = public_key.bits()
+                    except Exception:
+                        cert_info['key_size'] = None
 
                     # Check if self-signed
                     cert_info['self_signed'] = x509.get_issuer() == x509.get_subject()
@@ -148,7 +154,8 @@ class SSLTLSChecker:
         protocol_info = {
             'supported': [],
             'not_supported': [],
-            'weak_protocols': []
+            'weak_protocols': [],
+            'untested': []  # Protocols we couldn't test due to library limitations
         }
 
         # Map of protocol names to SSL context protocols
@@ -158,12 +165,13 @@ class SSLTLSChecker:
             'TLSv1': ssl.TLSVersion.TLSv1 if hasattr(ssl, 'TLSVersion') else ssl.PROTOCOL_TLSv1,
             'TLSv1.1': ssl.TLSVersion.TLSv1_1 if hasattr(ssl, 'TLSVersion') else ssl.PROTOCOL_TLSv1_1,
             'TLSv1.2': ssl.TLSVersion.TLSv1_2 if hasattr(ssl, 'TLSVersion') else ssl.PROTOCOL_TLSv1_2,
-            'TLSv1.3': ssl.TLSVersion.TLSv1_3 if hasattr(ssl, 'TLSVersion') else None
+            'TLSv1.3': ssl.TLSVersion.TLSv1_3 if hasattr(ssl, 'TLSVersion') and hasattr(ssl.TLSVersion, 'TLSv1_3') else None
         }
 
         for protocol_name, protocol_const in protocols_to_check.items():
             if protocol_const is None:
-                protocol_info['not_supported'].append(protocol_name)
+                # Can't test this protocol with current Python/OpenSSL version
+                protocol_info['untested'].append(protocol_name)
                 continue
 
             try:
@@ -201,7 +209,7 @@ class SSLTLSChecker:
             })
 
         # Certificate expiring soon
-        elif cert_info.get('days_until_expiry', 999) < 30:
+        elif cert_info.get('days_until_expiry') is not None and cert_info['days_until_expiry'] < 30:
             vulnerabilities.append({
                 'name': 'Certificate Expiring Soon',
                 'severity': 'MEDIUM',
@@ -219,11 +227,12 @@ class SSLTLSChecker:
             })
 
         # Weak key size
-        if cert_info.get('key_size', 0) < 2048:
+        key_size = cert_info.get('key_size')
+        if key_size is not None and key_size > 0 and key_size < 2048:
             vulnerabilities.append({
                 'name': 'Weak RSA Key Size',
                 'severity': 'HIGH',
-                'description': f"RSA key size is {cert_info.get('key_size')} bits",
+                'description': f"RSA key size is {key_size} bits",
                 'impact': 'Vulnerable to cryptographic attacks'
             })
 
@@ -247,11 +256,12 @@ class SSLTLSChecker:
                 'impact': 'Vulnerable to POODLE, BEAST, and other attacks'
             })
 
-        # Missing TLS 1.3
-        if 'TLSv1.3' not in protocol_info.get('supported', []):
+        # Missing TLS 1.3 - only report if we actually tested it
+        if ('TLSv1.3' in protocol_info.get('not_supported', []) and
+            'TLSv1.3' not in protocol_info.get('untested', [])):
             vulnerabilities.append({
                 'name': 'TLS 1.3 Not Supported',
-                'severity': 'LOW',
+                'severity': 'INFO',
                 'description': 'Server does not support TLS 1.3',
                 'impact': 'Missing latest security improvements'
             })
@@ -272,6 +282,7 @@ class SSLTLSChecker:
                 score -= 10
             elif vuln['severity'] == 'LOW':
                 score -= 5
+            # INFO severity doesn't deduct points
 
         return max(0, score)
 
@@ -327,11 +338,17 @@ class SSLTLSChecker:
         # Certificate info
         cert = results['certificate']
         if cert.get('valid'):
+            days_until_expiry = cert.get('days_until_expiry')
+            days_str = str(days_until_expiry) if days_until_expiry is not None else 'Unknown'
+
+            key_size = cert.get('key_size')
+            key_size_str = f"{key_size} bits" if key_size is not None else 'Unknown'
+
             print(f"\n{Fore.CYAN}Certificate Information:{Style.RESET_ALL}")
             print(f"  Valid From: {cert.get('valid_from')}")
             print(f"  Valid Until: {cert.get('valid_until')}")
-            print(f"  Days Until Expiry: {cert.get('days_until_expiry')}")
-            print(f"  Key Size: {cert.get('key_size')} bits")
+            print(f"  Days Until Expiry: {days_str}")
+            print(f"  Key Size: {key_size_str}")
             print(f"  Signature Algorithm: {cert.get('signature_algorithm')}")
             print(f"  Self-Signed: {'Yes' if cert.get('self_signed') else 'No'}")
 

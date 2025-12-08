@@ -274,10 +274,16 @@ This assessment utilized a combination of automated scanning tools and manual te
 """
         cert = data.get('certificate', {})
         if cert.get('valid'):
+            days_until_expiry = cert.get('days_until_expiry')
+            days_str = str(days_until_expiry) if days_until_expiry is not None else 'Unknown'
+
+            key_size = cert.get('key_size')
+            key_size_str = f"{key_size} bits" if key_size is not None else 'Unknown'
+
             section += f"""- **Valid From:** {cert.get('valid_from', 'N/A')}
 - **Valid Until:** {cert.get('valid_until', 'N/A')}
-- **Days Until Expiry:** {cert.get('days_until_expiry', 'N/A')}
-- **Key Size:** {cert.get('key_size', 'N/A')} bits
+- **Days Until Expiry:** {days_str}
+- **Key Size:** {key_size_str}
 - **Signature Algorithm:** {cert.get('signature_algorithm', 'N/A')}
 - **Self-Signed:** {'Yes ⚠️' if cert.get('self_signed') else 'No ✅'}
 
